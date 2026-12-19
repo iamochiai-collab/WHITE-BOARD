@@ -644,6 +644,7 @@ a.txtbtn{text-decoration:none;color:var(--fg)}
       <button class="txtbtn" id="tChange" type="button" hidden>合言葉を変える</button>
       <button class="txtbtn primary" id="tGo" type="button">先生として入る</button>
     </div>
+    <p class="mp-links" style="margin:14px 0 0;font-size:13px;line-height:1.7;color:var(--sub, #6A5A52);text-align:center"><a href="https://iamochiai-collab.github.io/megane-print/" target="_blank" rel="noopener" style="color:inherit">メガネプリント教材庫（ほかの教材）</a>　・　<button type="button" class="mv-link" data-mv-open>ご要望をおくる</button></p>
   </div>
 </div>
 
@@ -695,5 +696,209 @@ a.txtbtn{text-decoration:none;color:var(--fg)}
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script type="module" src="app.js"></script>
+<!-- ===== メガネプリント教材庫 共通（もどるリンク・先生の声・開かれた回数） ===== -->
+<style>
+.mp-home { position: fixed; left: 8px; bottom: 8px; z-index: 40; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 8px; border: 1.5px solid #3A231C; border-radius: 999px; background: rgba(255,255,255,.95); color: #3A231C; font: 700 13px/1.2 "BIZ UDPGothic", system-ui, sans-serif; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.mp-home:hover { background: #FFF3E6; }
+.mp-home:focus-visible, .mv-tab:focus-visible { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mp-home img { width: 20px; height: 20px; }
+.mv-tab { position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; align-items: center; padding: 12px 7px 12px 9px; border: 2px solid #B35F12; border-right: 0; border-radius: 12px 0 0 12px; background: #fff; color: #B35F12; font: 700 15px/1.25 "BIZ UDPGothic", system-ui, sans-serif; cursor: pointer; box-shadow: -2px 3px 12px rgba(0,0,0,0.12); }
+.mv-tab:hover { background: #FFF3E6; }
+.mv-tab span { writing-mode: vertical-rl; letter-spacing: 0.12em; }
+@media (max-width: 760px) { .mv-tab { padding: 7px 3px 7px 4px; font-size: 12px; border-width: 1.5px; border-radius: 9px 0 0 9px; } .mp-home { font-size: 12px; padding: 5px 10px 5px 6px; } }
+.mv-link { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.mv-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 2px solid #3A231C; border-radius: 16px; background: #fff; color: #3A231C; font-family: "BIZ UDPGothic", system-ui, sans-serif; font-size: 15px; line-height: 1.5; text-align: left; box-shadow: 0 18px 48px rgba(0,0,0,.25); user-select: text; -webkit-user-select: text; }
+.mv-dlg::backdrop { background: rgba(30,20,15,.45); }
+.mv-dlg * { box-sizing: border-box; }
+.mv-in { padding: 20px 22px 22px; }
+.mv-head { display: flex; align-items: flex-start; gap: 12px; }
+.mv-head h2 { margin: 0; font-size: 19px; flex: 1; }
+.mv-x { border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: #6A5A52; padding: 2px 6px; border-radius: 8px; }
+.mv-lead { margin: 4px 0 0; color: #6A5A52; font-size: 13.5px; }
+.mv-q { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.mv-q legend, .mv-q > label, .mv-q > .mv-lab { display: block; padding: 0; margin: 0 0 7px; font-weight: 700; font-size: 14.5px; }
+.mv-q small { font-weight: 400; color: #6A5A52; font-size: 12.5px; margin-left: .3em; }
+.mv-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.mv-chips button { padding: 6px 14px; border: 2px solid #C8D5DE; border-radius: 999px; background: #fff; color: #3A231C; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.mv-chips button:hover { border-color: #3A231C; }
+.mv-chips button[aria-pressed="true"] { background: #3A231C; border-color: #3A231C; color: #fff; }
+.mv-dlg input[type=text], .mv-dlg textarea { width: 100%; padding: 8px 10px; border: 2px solid #C8D5DE; border-radius: 10px; background: #fff; color: #3A231C; font: inherit; font-size: 15px; }
+.mv-dlg textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.mv-dlg button:focus-visible, .mv-dlg input:focus-visible, .mv-dlg textarea:focus-visible, .mv-file:focus-within { outline: 3px solid #2B66AE; outline-offset: 2px; }
+.mv-file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mv-file label { padding: 6px 14px; border: 2px dashed #8A7A72; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.mv-file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.mv-file img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid #C8D5DE; }
+.mv-file .mv-del { border: 0; background: transparent; color: #A33; font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+.mv-foot { margin: 18px 0 0; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.mv-send { padding: 10px 26px; border: 0; border-radius: 999px; background: #3A231C; color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.mv-send:disabled { opacity: .4; cursor: not-allowed; }
+.mv-note { margin: 0; flex: 1; min-width: 180px; color: #6A5A52; font-size: 12.5px; }
+.mv-done { padding: 26px 22px; text-align: center; font-weight: 700; color: #1F5E37; }
+.mv-done button { margin-top: 14px; padding: 8px 20px; border: 2px solid currentColor; border-radius: 999px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.mv-hide { display: none !important; }
+@media print { .mp-home, .mv-tab, .mv-dlg { display: none !important; } }
+</style>
+<dialog class="mv-dlg" id="mv-dlg" aria-labelledby="mv-h">
+  <div class="mv-in" id="mv-form-wrap">
+    <div class="mv-head">
+      <h2 id="mv-h">先生の声をおしえてください</h2>
+      <button type="button" class="mv-x" id="mv-x" aria-label="とじる">×</button>
+    </div>
+    <p class="mv-lead">こまったこと・ほしいものなど、制作者にとどきます。</p>
+    <form id="mv-form" novalidate>
+      <fieldset class="mv-q">
+        <legend>どんな声？</legend>
+        <div class="mv-chips" data-name="kind">
+          <button type="button" aria-pressed="false">ここを直してほしい</button>
+          <button type="button" aria-pressed="false">こんな機能がほしい</button>
+          <button type="button" aria-pressed="false">うまく動かない</button>
+          <button type="button" aria-pressed="false">よかった！</button>
+          <button type="button" aria-pressed="false">その他</button>
+        </div>
+      </fieldset>
+      <fieldset class="mv-q">
+        <legend>どんな場面で？<small>えらばなくてもOK</small></legend>
+        <div class="mv-chips" data-name="scene">
+          <button type="button" aria-pressed="false">授業中</button>
+          <button type="button" aria-pressed="false">家庭学習</button>
+          <button type="button" aria-pressed="false">先生の準備</button>
+          <button type="button" aria-pressed="false">まだ使っていない</button>
+        </div>
+      </fieldset>
+      <div class="mv-q">
+        <label for="mv-msg">ひとこと<small>なくてもOK</small></label>
+        <textarea id="mv-msg" maxlength="2000" placeholder="例）こんな問題もほしい／ここがうまく動かない"></textarea>
+      </div>
+      <div class="mv-q">
+        <span class="mv-lab">写真<small>なくてもOK・1まい</small></span>
+        <div class="mv-file">
+          <label for="mv-photo">写真をえらぶ</label>
+          <input type="file" id="mv-photo" accept="image/*">
+          <img id="mv-thumb" class="mv-hide" alt="えらんだ写真">
+          <button type="button" class="mv-del mv-hide" id="mv-del">とりけす</button>
+        </div>
+      </div>
+      <div class="mv-q">
+        <label for="mv-name">お名前<small>ニックネームOK・なくてもOK</small></label>
+        <input type="text" id="mv-name" maxlength="60" autocomplete="off" style="max-width:260px">
+      </div>
+      <div class="mv-foot">
+        <button type="submit" class="mv-send" id="mv-send" disabled>送る</button>
+        <p class="mv-note" id="mv-note">「どんな声？」をえらぶと送れます。児童・生徒の名前や顔は入れないでください。</p>
+      </div>
+    </form>
+  </div>
+  <div class="mv-done mv-hide" id="mv-done" role="status">
+    とどきました。ありがとうございます！<br>
+    <button type="button" id="mv-close">とじる</button>
+  </div>
+</dialog>
+<script>
+(function () {
+  /* 送り先（Googleフォーム「メガネプリント教材庫 先生の声」。ほかの教材サイトと同じ） */
+  const MV = {
+    site: "ふせんボード",
+    form: "https://docs.google.com/forms/d/e/1FAIpQLSflt80HD9R5AZDkp1j8vkbLERT4SYyDN1Ook-0SGQc_PZK7SQ/formResponse",
+    photoUrl: "https://script.google.com/macros/s/AKfycbwe6zDOdmWSpfmCZHMXVj5OlbxnXDQPWs_wf87RHIU-QL5w2yS08Sg2ub0sZNRwRv7c/exec",
+    e: { kind: "entry.1186640689", scene: "entry.779837097", msg: "entry.617000005", name: "entry.1561473104",
+         site: "entry.1534297251", photo: "entry.1202070517" }
+  };
+  const dlg = document.getElementById("mv-dlg");
+  const tab = document.getElementById("mv-tab");
+  if (!dlg || typeof dlg.showModal !== "function") { if (tab) tab.remove(); document.querySelectorAll("[data-mv-open]").forEach(b => b.remove()); return; }
+  const $ = id => document.getElementById(id);
+  const form = $("mv-form"), send = $("mv-send"), note = $("mv-note"), NOTE = note.textContent;
+  const pick = { kind: "", scene: "" };
+  let photo = null;
+  function reset() {
+    form.reset();
+    form.querySelectorAll(".mv-chips button").forEach(b => b.setAttribute("aria-pressed", "false"));
+    pick.kind = pick.scene = ""; photo = null;
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+    send.disabled = true; send.textContent = "送る"; note.textContent = NOTE;
+    $("mv-form-wrap").classList.remove("mv-hide"); $("mv-done").classList.add("mv-hide");
+  }
+  function open() {
+    if (!$("mv-done").classList.contains("mv-hide")) reset();
+    if (dlg.open) return;
+    dlg.showModal();
+  }
+  window.meganeVoiceOpen = open;
+  if (tab) tab.addEventListener("click", open);
+  document.querySelectorAll("[data-mv-open]").forEach(b => b.addEventListener("click", e => { e.preventDefault(); open(); }));
+  $("mv-x").addEventListener("click", () => dlg.close());
+  $("mv-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+  /* アプリの キー操作や ドラッグに まきこまれないように */
+  ["keydown", "keyup", "pointerdown", "touchstart", "mousedown"].forEach(t => dlg.addEventListener(t, e => e.stopPropagation()));
+  form.querySelectorAll(".mv-chips").forEach(g => g.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", String(on));
+    pick[g.dataset.name] = on ? b.textContent.trim() : "";
+    send.disabled = !pick.kind;
+  }));
+  /* 写真：大きいものは 長い辺 1600px に ちぢめて JPEG に */
+  $("mv-photo").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      const g = cv.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      const d = cv.toDataURL("image/jpeg", 0.85);
+      photo = { type: "image/jpeg", data: d.split(",")[1] };
+      $("mv-thumb").src = d; $("mv-thumb").classList.remove("mv-hide"); $("mv-del").classList.remove("mv-hide");
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = () => { note.textContent = "この写真は読みこめませんでした。べつの写真をえらんでください。"; URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+  $("mv-del").addEventListener("click", () => {
+    photo = null; $("mv-photo").value = "";
+    $("mv-thumb").classList.add("mv-hide"); $("mv-del").classList.add("mv-hide");
+  });
+  async function upload() {
+    if (!photo) return "";
+    try {
+      const r = await fetch(MV.photoUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ type: photo.type, data: photo.data, site: MV.site }) });
+      const j = await r.json();
+      return j.ok ? j.url : "（写真は送れませんでした）";
+    } catch (e) { return "（写真は送れませんでした）"; }
+  }
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!pick.kind || send.disabled) return;
+    send.disabled = true;
+    send.textContent = photo ? "写真を送っています…" : "送っています…";
+    const photoLink = await upload();
+    const body = new URLSearchParams();
+    body.append(MV.e.kind, pick.kind);
+    body.append(MV.e.scene, pick.scene);
+    body.append(MV.e.msg, $("mv-msg").value.trim());
+    body.append(MV.e.name, $("mv-name").value.trim());
+    body.append(MV.e.site, MV.site);
+    body.append(MV.e.photo, photoLink);
+    try {
+      await fetch(MV.form, { method: "POST", mode: "no-cors", body });
+      $("mv-form-wrap").classList.add("mv-hide"); $("mv-done").classList.remove("mv-hide");
+    } catch (err) {
+      note.textContent = "うまく送れませんでした。インターネットにつながっているか たしかめて、もう一度おしてください。";
+      send.disabled = false; send.textContent = "送る";
+    }
+  });
+})();
+</script>
+<!-- 開かれた回数を数える(GoatCounter・クッキーなし。メガネプリント教材庫と同じ) -->
+<script data-goatcounter="https://megane-print.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- ===== /メガネプリント教材庫 共通 ===== -->
 </body>
 </html>
